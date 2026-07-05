@@ -1,5 +1,5 @@
 import { internal } from './_generated/api'
-import { mutation } from './_generated/server'
+import { internalMutation, mutation } from './_generated/server'
 import { v } from 'convex/values'
 
 export const createItem = mutation({
@@ -40,6 +40,62 @@ export const createItem = mutation({
     })
 
     return id
+  },
+})
+
+export const createItems = internalMutation({
+  args: {
+    contents: v.array(v.string()),
+    listId: v.id('lists'),
+    clerkId: v.string(),
+  },
+  handler: async (ctx, args) => {
+    const isMember = await ctx.db
+      .query('members')
+      .withIndex('by_clerkId_listId', (q) =>
+        q.eq('clerkId', args.clerkId).eq('listId', args.listId),
+      )
+      .first()
+
+    if (!isMember) {
+      throw new Error('You are not a member of this list.')
+    }
+
+    const items = await ctx.db
+      .query('items')
+      .withIndex('by_listId', (q) => q.eq('listId', args.listId))
+      .collect()
+
+    const maxOrder = items.reduce((max, item) => Math.max(max, item.order ?? 0), 0)
+
+    // Skip items already on the list (case-insensitive)
+    const existingContents = new Set(items.map((item) => item.content.trim().toLowerCase()))
+
+    let addedCount = 0
+    for (const content of args.contents) {
+      const trimmed = content.trim()
+      if (!trimmed || existingContents.has(trimmed.toLowerCase())) {
+        continue
+      }
+
+      existingContents.add(trimmed.toLowerCase())
+      addedCount++
+
+      await ctx.db.insert('items', {
+        content: trimmed,
+        listId: args.listId,
+        completed: false,
+        order: maxOrder + addedCount,
+      })
+    }
+
+    if (addedCount > 0) {
+      await ctx.runMutation(internal.lists.updateListTimestamp, {
+        listId: args.listId,
+      })
+    }
+
+    return addedCount
   },
 })
 

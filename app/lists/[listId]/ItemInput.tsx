@@ -6,6 +6,7 @@ import { Id } from "@/convex/_generated/dataModel";
 import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
 import { useState, FormEvent } from "react";
+import PasteItemsDialog from "./PasteItemsDialog";
 
 interface ItemInputProps {
   clerkId: string;
@@ -57,6 +58,7 @@ export default function ItemInput({ clerkId, listId }: ItemInputProps) {
           }
         }}
       />
+      <PasteItemsDialog clerkId={clerkId} listId={listId} />
       <Button
         type="submit"
         size="icon-sm"
