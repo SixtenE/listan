@@ -81,7 +81,7 @@ export default function PasteItemsDialog({ clerkId, listId }: PasteItemsDialogPr
         </Button>
       </DialogTrigger>
       <DialogContent>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+        <form onSubmit={handleSubmit} className="flex min-w-0 flex-col gap-6">
           <DialogHeader>
             <DialogTitle>Add items from a message</DialogTitle>
             <DialogDescription>
@@ -92,7 +92,7 @@ export default function PasteItemsDialog({ clerkId, listId }: PasteItemsDialogPr
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder={'e.g. "Can you grab milk, a dozen eggs and some bread on your way home?"'}
-            className="max-h-64 min-h-32"
+            className="max-h-64 min-h-32 resize-none"
             disabled={isSubmitting}
             autoFocus
           />

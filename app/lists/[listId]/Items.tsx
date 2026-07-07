@@ -5,7 +5,7 @@ import { Preloaded, usePreloadedQuery } from "convex/react";
 import ItemCard from "@/components/ItemCard";
 import { Button } from "@/components/ui/button";
 import { useMutation } from "convex/react";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   Sortable,
   SortableContent,
@@ -30,15 +30,16 @@ export default function Items({ preloadedList, clerkId }: ItemsProps) {
     typeof list.items | null
   >(null);
 
+  // Reset optimistic items when new server items arrive (adjust state during
+  // render instead of in an effect: https://react.dev/learn/you-might-not-need-an-effect)
+  const [prevServerItems, setPrevServerItems] = useState(list?.items);
+  if (list?.items !== prevServerItems) {
+    setPrevServerItems(list?.items);
+    setOptimisticItems(null);
+  }
+
   // Use optimistic items if available, otherwise use server items
   const items = optimisticItems ?? list?.items ?? [];
-
-  // Reset optimistic items when server items change
-  useEffect(() => {
-    if (list?.items) {
-      setOptimisticItems(null);
-    }
-  }, [list?.items]);
 
   if (!list || !list._id) {
     return null;
